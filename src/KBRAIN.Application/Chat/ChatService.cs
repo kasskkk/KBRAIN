@@ -7,18 +7,18 @@ namespace KBRAIN.Application.Chat
 {
     public class ChatService(IChatClient chatClient, IOptions<AssistantOptions> options, IKnowledgeTileRepository knowledgeTileRepository)
     {
-        public async Task<string> AskAsync(string question, CancellationToken cancellationToken)
+        public async Task<string> AskAsync(string question, IReadOnlyList<ChatMessage> history, CancellationToken cancellationToken)
         {
-            var (chatMessages, chatOptions) = await BuildRequestAsync(question, cancellationToken);
+            var (chatMessages, chatOptions) = await BuildRequestAsync(question, history, cancellationToken);
 
             var response = await chatClient.GetResponseAsync(chatMessages, chatOptions, cancellationToken: cancellationToken);
 
             return response.Text;
         }
 
-        public async IAsyncEnumerable<string> StreamAsync(string question, [EnumeratorCancellation] CancellationToken cancellationToken)
+        public async IAsyncEnumerable<string> StreamAsync(string question, IReadOnlyList<ChatMessage> history, [EnumeratorCancellation] CancellationToken cancellationToken)
         {
-            var (chatMessages, chatOptions) = await BuildRequestAsync(question, cancellationToken);
+            var (chatMessages, chatOptions) = await BuildRequestAsync(question, history, cancellationToken);
 
             await foreach (var update in chatClient.GetStreamingResponseAsync(chatMessages, chatOptions, cancellationToken))
             {
@@ -31,7 +31,7 @@ namespace KBRAIN.Application.Chat
             }
         }
 
-        private async Task<(List<ChatMessage> Messages, ChatOptions Options)> BuildRequestAsync(string question, CancellationToken cancellationToken)
+        private async Task<(List<ChatMessage> Messages, ChatOptions Options)> BuildRequestAsync(string question, IReadOnlyList<ChatMessage> history, CancellationToken cancellationToken)
         {
             var pinnedTiles = await knowledgeTileRepository.GetPinnedAsync(cancellationToken);
 
@@ -50,11 +50,14 @@ namespace KBRAIN.Application.Chat
                     "\n\n",
                     pinnedTiles.Select(tile => $"## {tile.Title}\n{tile.Content}"));
 
-                prompt += $"\n\nWiedza o firmie (traktuj jako prawdziwą):\n{knowledge}";
+                prompt += $"\n\nWiedza o mnie (traktuj jako prawdziwą):\n{knowledge}";
             }
+
+            var recentHistory = history.TakeLast(assistant.MaxHistoryMessages);
 
             List<ChatMessage> chatMessages = [
                 new ChatMessage(ChatRole.System, prompt),
+                ..recentHistory,
                 new ChatMessage(ChatRole.User, question)
                 ];
 

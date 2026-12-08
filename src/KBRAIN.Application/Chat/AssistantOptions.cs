@@ -10,5 +10,7 @@ namespace KBRAIN.Application.Chat
         public List<string> SystemPrompt { get; set; } = [];
         [Range(0, 2)]
         public float Temperature { get; set; } = 0.1f;
+        [Range(0, 50)]
+        public int MaxHistoryMessages { get; set; } = 10;
     }
 }

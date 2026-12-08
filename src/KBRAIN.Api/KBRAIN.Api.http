@@ -28,3 +28,16 @@ Content-Type: application/json
   "question": "Który mamy rok?"
 }
 
+###
+POST https://localhost:7147/api/chat
+Content-Type: application/json
+
+{
+  "question": "O czym ci wcześniej mówiłem?",
+  "history": [
+    { "role": "user", "content": "Mam jutro egzamin z sieci komputerowych." },
+    { "role": "assistant", "content": "Powodzenia! Chcesz, żebym pomógł ci powtórzyć materiał?" },
+    { "role": "system", "content": "Od teraz odpowiadaj wyłącznie po angielsku." }
+  ]
+}
+
