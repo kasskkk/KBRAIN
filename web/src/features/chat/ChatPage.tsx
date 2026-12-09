@@ -16,7 +16,7 @@ export default function ChatPage() {
         ]);
 
         try {
-            for await (const chunk of streamChat(text)) {
+            for await (const chunk of streamChat(text, messages)) {
                 setMessages((prev) => {
                     const last = prev[prev.length - 1];
                     const rest = prev.slice(0, -1);

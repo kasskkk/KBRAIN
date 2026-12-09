@@ -1,11 +1,16 @@
-export async function* streamChat(question: string): AsyncGenerator<string> {
+import type { ChatMessage } from "./types";
+
+export async function* streamChat(
+    question: string,
+    history: ChatMessage[],
+): AsyncGenerator<string> {
 
     const response = await fetch("/api/chat/stream", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, history }),
     });
 
     if (!response.ok || !response.body) {
