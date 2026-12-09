@@ -29,7 +29,9 @@ namespace KBRAIN.Infrastructure
             {
                 options
                     .UseNpgsql(connectionString)
-                    .UseSnakeCaseNamingConvention();
+                    .UseSnakeCaseNamingConvention()
+                    .UseSeeding(DevelopmentSeed.Seed)
+                    .UseAsyncSeeding(DevelopmentSeed.SeedAsync);
             });
 
             services.AddScoped<IKnowledgeTileRepository, KnowledgeTileRepository>();
